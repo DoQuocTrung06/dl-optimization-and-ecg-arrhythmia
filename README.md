@@ -1,82 +1,76 @@
-# Deep Learning Optimization and ECG Arrhythmia Classification
+# Deep Learning Optimization and Time-Series Forecasting
 
-This repository contains PyTorch implementations and experimental evaluations for two deep learning studies:
+This repository contains implementations and experimental evaluations for the Introduction to Machine Learning (`503044`) Final Assignment at Ton Duc Thang University (TDTU):
 
-1. **MLP Optimization and Regularization (`01-mlp-optimization-dry-bean`)**: Analysis of Multilayer Perceptron (MLP) training via Backpropagation on the UCI Dry Bean dataset (13,611 raw samples, 16 geometric features, 7 classes). Experiments compare five optimizers (Gradient Descent, SGD / Mini-batch SGD, SGD with Momentum, RMSprop, Adam) and regularization techniques (L1/L2 regularization, Dropout, Early Stopping).
-2. **ECG Arrhythmia Classification (`02-ecg-arrhythmia-cnn-lstm`)**: Comparative evaluation of traditional machine learning baselines (Random Forest, SVM/XGBoost) against deep learning architectures (1D-CNN, LSTM, BiLSTM, and Hybrid CNN-BiLSTM) on the MIT-BIH Arrhythmia dataset (5 heartbeat classes, 187 time steps), including class-imbalance handling, ablation studies, and error analysis.
+1. **Question 1 — MLP Optimization and Regularization (`01-mlp-optimization-dry-bean/`)**: PyTorch implementation and analysis of Multilayer Perceptron (MLP) training via Backpropagation on the UCI Dry Bean dataset (`13,611` raw samples, `13,543` after duplicate removal, `16` geometric features, `7` classes). Experiments compare five optimizers (Gradient Descent, Pure/Mini-batch SGD, SGD with Momentum, RMSprop, Adam) and overfitting prevention techniques (L1, L2, Inverted Dropout, Early Stopping, and Combined).
+2. **Question 2 — Oil Temperature Forecasting with CNN / LSTM (`02-ettm1-cnn-lstm/`)**: TensorFlow/Keras comparative evaluation of deep learning sequence models (`1D-CNN`, `LSTM`, `BiLSTM`, `CNN-LSTM`) against traditional machine learning baselines (`Ridge`, `Random Forest`, `XGBoost`, plus `Naive` persistence) on the `ETTm1` electricity transformer dataset (24h-ahead / 96-step `OT` forecasting from 7 multivariate 15-minute series), including improvement ablations and error analysis.
 
 ## Repository Structure
 
 ```text
-├── 01-mlp-optimization-dry-bean/   # MLP experiments, learning curves, and output figures
-├── 02-ecg-arrhythmia-cnn-lstm/     # ECG EDA, traditional ML baselines, CNN/LSTM models, error analysis
-├── data/
-│   ├── raw/                        # Local raw dataset files (ignored by Git; see Data Acquisition)
-│   └── processed/                  # Saved Train/Validation/Test splits (SEED=42)
-├── docs/                           # Technical report and presentation materials
-├── requirements.txt                # Shared Python dependencies
+├── 01-mlp-optimization-dry-bean/   # Question 1: MLP study notebook and output figures
+├── 02-ettm1-cnn-lstm/                   # Question 2: ETTm1 scripts, data, models, and results
+│   ├── data/raw/ETTm1.arff         # Multivariate transformer dataset (57,600 rows used)
+│   ├── src/                        # Modular config, data, features, models, train, utils
+│   ├── results/                    # Generated figures, tables, histories, predictions
+│   ├── 01_eda.py ... 05_analysis.py
+│   ├── run_all.py                  # Full end-to-end runner for Question 2
+│   ├── requirements.txt            # Question 2 dependencies (TensorFlow >= 2.16, XGBoost)
+│   └── README.md                   # Detailed protocol for Question 2
+├── docs/                           # Technical report blueprints for Question 1 (EN & VI)
+├── requirements.txt                # Shared dependencies for Question 1 (PyTorch, ucimlrepo)
 └── README.md
 ```
 
 ## Data Acquisition
 
-Raw data files are excluded from Git tracking due to file size. Download them into `data/raw/` before executing the notebooks:
+1. **Question 1 — Dry Bean Dataset (UCI ID: 602):**
+   - Loaded automatically via `ucimlrepo` inside `01-mlp-optimization-dry-bean/mlp_optimization_study.ipynb`, or downloaded manually from [UCI Dry Bean Dataset](https://archive.ics.uci.edu/dataset/602/dry+bean+dataset).
+2. **Question 2 — ETTm1 Dataset:**
+   - Already included at `02-ettm1-cnn-lstm/data/raw/ETTm1.arff` (69,680 total rows; the first `57,600` rows are used for the fixed `12 / 4 / 4` month split).
 
-1. **Dry Bean Dataset (Part 1: Tabular MLP)**:
-   - Source: UCI Machine Learning Repository (ID: 602). Loaded via `ucimlrepo` inside the notebook or downloaded manually from [UCI Dry Bean Dataset](https://archive.ics.uci.edu/dataset/602/dry+bean+dataset).
-2. **MIT-BIH Arrhythmia Dataset (Part 2: ECG Sequence Modeling)**:
-   - Source: Kaggle (`shayanfazeli/heartbeat`). Place `mitbih_train.csv` and `mitbih_test.csv` into `data/raw/`.
+## Environment Setup & Execution
 
-## Environment Setup
+- **Python**: `3.12+`
 
-- **Python**: 3.12+
-- **Framework**: PyTorch
+### Question 1 (PyTorch — `01-mlp-optimization-dry-bean/`)
 
-### Option A: Local CPU (Windows / macOS / Linux)
-
-```bash
+```powershell
 python -m venv .venv
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
-# Linux / macOS:      source .venv/bin/activate
+.\.venv\Scripts\Activate.ps1
+# Install PyTorch (CUDA 12.4 or CPU), then:
 pip install -r requirements.txt
 ```
 
-### Option B: Local NVIDIA GPU (CUDA 12.4)
+Open and run `01-mlp-optimization-dry-bean/mlp_optimization_study.ipynb` from top to bottom (also compatible with Google Colab T4 GPU by running `pip install ucimlrepo`).
 
-```bash
-python -m venv .venv
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
-# Linux / macOS:      source .venv/bin/activate
-pip install torch --index-url https://download.pytorch.org/whl/cu124
+### Question 2 (TensorFlow >= 2.16 — `02-ettm1-cnn-lstm/`)
+
+```powershell
+cd 02-ettm1-cnn-lstm
 pip install -r requirements.txt
+python run_all.py          # Full run (3 seeds, up to 40 epochs)
+# python run_all.py --fast # Quick smoke test
 ```
 
-### Option C: Google Colab
-
-Open any `.ipynb` file in Colab and enable `Runtime -> Change runtime type -> T4 GPU`. PyTorch and core scientific packages are pre-installed; run `pip install ucimlrepo` if executing Part 1 on Colab.
+Individual steps can also be run sequentially: `01_eda.py` -> `02_ml_baselines.py` -> `03_deep_learning.py` -> `04_improvements.py` -> `05_analysis.py`.
 
 ## Reproducibility Protocol
 
-- **Random Seed**: Fixed at `SEED = 42` across `random`, `numpy`, and `torch`.
-- **Data Splitting**:
-  - *Dry Bean*: Stratified `70% Train / 15% Validation / 15% Test` after duplicate removal.
-  - *MIT-BIH ECG*: Official `mitbih_test.csv` is strictly reserved as the final test set; `mitbih_train.csv` is split via Stratified `80% Train / 20% Validation`.
-- **Evaluation Rule**: Hyperparameter tuning and model selection are performed exclusively on the Validation set. The Test set is evaluated once for final reporting.
-
-## Execution Order
-
-1. `01-mlp-optimization-dry-bean/mlp_optimization_study.ipynb` (runs independently)
-2. `02-ecg-arrhythmia-cnn-lstm/01_eda_and_baselines.ipynb` (generates shared splits and baseline benchmarks)
-3. `02-ecg-arrhythmia-cnn-lstm/02_hybrid_cnn_bilstm_analysis.ipynb` (trains improved architectures and performs final test evaluation and error analysis)
+- **Question 1 (Dry Bean)**:
+  - Fixed `SEED = 42` across `random`, `numpy`, and `torch`.
+  - Stratified `70% Train / 15% Validation / 15% Test` split after exact duplicate removal (`StandardScaler` fitted on Train only).
+  - Model selection performed exclusively on Validation; final evaluation run once on Test.
+- **Question 2 (ETTm1)**:
+  - Chronological `12 / 4 / 4` month split (`34,560` Train / `11,520` Validation / `11,520` Test rows; scaler fitted on Train only).
+  - Model and improvement selection uses Validation RMSE only; final Test metrics (`MAE`, `RMSE`, `R²`) are evaluated once and reported as `mean ± std` over 3 seeds.
 
 ## References
 
-- Koklu, M., & Ozkan, I. A. (2020). Multiclass classification of dry beans using computer vision and machine learning techniques. *Computers and Electronics in Agriculture*, 174, 105507.
-- Moody, G. B., & Mark, R. G. (2001). The impact of the MIT-BIH Arrhythmia Database. *IEEE Engineering in Medicine and Biology Magazine*, 20(3), 45-50.
-- Kachuee, M., Fazeli, S., & Sarrafzadeh, M. (2018). ECG Heartbeat Classification: A Deep Transferable Representation. *IEEE International Conference on Healthcare Informatics (ICHI)*.
+- **Dry Bean Dataset**: Koklu, M., & Ozkan, I. A. (2020). Multiclass classification of dry beans using computer vision and machine learning techniques. *Computers and Electronics in Agriculture*, 174, 105507.
+- **ETTm1 Dataset**: Zhou, H., Zhang, S., Peng, J., Zhang, S., Li, J., Xiong, H., & Zhang, W. (2021). Informer: Beyond Efficient Transformer for Long Sequence Time-Series Forecasting. *Proceedings of the AAAI Conference on Artificial Intelligence*, 35(12), 11106–11115.
 
 ## Contributors
 
-- **Do Quoc Trung**: MLP Backpropagation theory, optimizer and regularization experiments, project integration.
-- **Le Hoang Tri**: ECG exploratory analysis, traditional ML baselines, and base CNN/LSTM configurations.
-- **Nguyen Quoc Huy**: Hybrid CNN-BiLSTM improvements, ablation study, final test evaluation, and error analysis.
+- **Do Quoc Trung (524H0132)**: Question 1 — MLP Backpropagation theory, optimizer & regularization experiments, and repository integration.
+- **Le Hoang Tri (524H0199) & Nguyen Quoc Huy (524H0159)**: Question 2 — ETTm1 EDA, traditional ML baselines, CNN/LSTM architectures, improvement ablations, and error analysis.
