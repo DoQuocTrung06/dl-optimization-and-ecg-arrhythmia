@@ -9,7 +9,7 @@ This repository contains implementations and experimental evaluations for the In
 
 ```text
 ├── 01-mlp-optimization-dry-bean/   # Question 1: MLP study notebook and output figures
-├── 02-ettm1-cnn-lstm/                   # Question 2: ETTm1 scripts, data, models, and results
+├── 02-ettm1-cnn-lstm/              # Question 2: ETTm1 scripts, data, models, and results
 │   ├── data/raw/ETTm1.arff         # Multivariate transformer dataset (57,600 rows used)
 │   ├── src/                        # Modular config, data, features, models, train, utils
 │   ├── results/                    # Generated figures, tables, histories, predictions
@@ -17,7 +17,7 @@ This repository contains implementations and experimental evaluations for the In
 │   ├── run_all.py                  # Full end-to-end runner for Question 2
 │   ├── requirements.txt            # Question 2 dependencies (TensorFlow >= 2.16, XGBoost)
 │   └── README.md                   # Detailed protocol for Question 2
-├── docs/                           # Technical report blueprints for Question 1 (EN & VI)
+├── data/                           # Question 1 local raw & processed splits (gitignored)
 ├── requirements.txt                # Shared dependencies for Question 1 (PyTorch, ucimlrepo)
 └── README.md
 ```
